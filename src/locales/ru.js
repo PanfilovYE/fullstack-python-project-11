@@ -10,10 +10,18 @@ export default {
       button: 'Добавить',
       example: 'Пример: https://hexlet.app',
     },
+    feeds: {
+      title: 'Фиды',
+    },
+    posts: {
+      title: 'Посты',
+    },
     errors: {
       required: 'Не должно быть пустым',
       url: 'Ссылка должна быть валидным URL',
       duplicate: 'RSS уже существует',
+      parse: 'Ресурс не содержит валидный RSS',
+      network: 'Ошибка сети',
     },
     footer: {
       createdBy: 'created by',

@@ -3,6 +3,7 @@ import i18next from './i18n.js'
 import { state, subscribe } from './view.js'
 import schema from './validation.js'
 import loadFeed from './loadFeed.js'
+import startUpdater from './updater.js'
 
 const form = document.querySelector('#rss-form')
 const input = document.querySelector('#url-input')
@@ -153,3 +154,4 @@ form.addEventListener('submit', (e) => {
 
 renderStaticTexts()
 render()
+startUpdater()

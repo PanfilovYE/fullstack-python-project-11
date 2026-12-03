@@ -15,6 +15,11 @@ export default {
     },
     posts: {
       title: 'Посты',
+      previewButton: 'Просмотр',
+    },
+    modal: {
+      readMore: 'Читать полностью',
+      close: 'Закрыть',
     },
     feedback: {
       success: 'RSS успешно загружен',

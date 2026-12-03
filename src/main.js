@@ -16,6 +16,12 @@ const subtitle = document.querySelector('h1 + p')
 const footerText = document.querySelector('footer')
 const feedsContainer = document.querySelector('#feeds')
 const postsContainer = document.querySelector('#posts')
+const modal = document.querySelector('#post-modal')
+const modalTitle = document.querySelector('#modal-title')
+const modalBody = document.querySelector('[data-test="modal-body"]')
+const modalLink = document.querySelector('#modal-link')
+const modalCloseBtn = document.querySelector('#modal-close-btn')
+const modalCloseX = document.querySelector('#modal-close-x')
 
 const render = () => {
   const isLoading = state.status === 'loading'
@@ -51,6 +57,8 @@ const renderStaticTexts = () => {
   button.textContent = i18next.t('form.button')
   example.textContent = i18next.t('form.example')
   footerText.firstChild.textContent = `${i18next.t('footer.createdBy')} `
+  modalLink.textContent = i18next.t('modal.readMore')
+  modalCloseBtn.textContent = i18next.t('modal.close')
 }
 
 const renderFeeds = () => {
@@ -101,26 +109,81 @@ const renderPosts = () => {
   list.className = 'space-y-3'
 
   state.posts.forEach((post) => {
+    const isSeen = state.uiState.seenPostIds.includes(post.id)
+
     const li = document.createElement('li')
-    li.className = 'bg-white p-4 rounded-lg shadow-sm border border-gray-100'
+    li.className = 'bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex justify-between items-center gap-4'
+    li.dataset.seen = String(isSeen)
 
     const link = document.createElement('a')
     link.href = post.link
     link.target = '_blank'
     link.rel = 'noopener noreferrer'
-    link.className = 'text-indigo-600 font-medium hover:underline'
+    link.dataset.seen = String(isSeen)
+    link.className = isSeen
+      ? 'font-normal text-gray-500 hover:underline'
+      : 'font-bold text-indigo-600 hover:underline'
     link.textContent = post.title
 
-    li.append(link)
+    const previewBtn = document.createElement('button')
+    previewBtn.type = 'button'
+    previewBtn.textContent = i18next.t('posts.previewButton')
+    previewBtn.className = 'shrink-0 rounded-md border border-indigo-600 px-3 py-1.5 text-sm font-medium text-indigo-600 hover:bg-indigo-50 cursor-pointer'
+
+    previewBtn.addEventListener('click', () => {
+      if (!state.uiState.seenPostIds.includes(post.id)) {
+        state.uiState.seenPostIds.push(post.id)
+      }
+      state.uiState.modalPostId = post.id
+    })
+
+    li.append(link, previewBtn)
     list.append(li)
   })
 
   postsContainer.append(list)
 }
 
+const renderModal = () => {
+  const { modalPostId } = state.uiState
+  if (!modalPostId) {
+    if (modal.open) {
+      modal.close()
+    }
+    return
+  }
+
+  const post = state.posts.find((item) => item.id === modalPostId)
+  if (!post) {
+    return
+  }
+
+  modalTitle.textContent = post.title
+  modalBody.textContent = post.description
+  modalLink.href = post.link
+
+  if (!modal.open) {
+    modal.showModal()
+  }
+}
+
+const closeModal = () => {
+  state.uiState.modalPostId = null
+}
+
+modalCloseBtn.addEventListener('click', closeModal)
+modalCloseX.addEventListener('click', closeModal)
+modal.addEventListener('close', closeModal)
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) {
+    closeModal()
+  }
+})
+
 subscribe(state, render)
 subscribe(state, renderFeeds)
 subscribe(state, renderPosts)
+subscribe(state, renderModal)
 
 input.addEventListener('input', (e) => {
   state.url = e.target.value

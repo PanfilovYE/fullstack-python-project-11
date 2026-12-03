@@ -57,6 +57,19 @@
       created by <a href="https://hexlet.io" target="_blank" rel="noreferrer" class="text-indigo-600 hover:underline">Hexlet</a>
     </footer>
 
+    <dialog id="post-modal" class="rounded-lg p-0 max-w-lg w-full shadow-xl backdrop:bg-black/50">
+      <div class="p-6">
+        <div class="flex justify-between items-start mb-4">
+          <h3 id="modal-title" class="text-xl font-bold text-gray-900"></h3>
+          <button type="button" id="modal-close-x" class="text-gray-400 hover:text-gray-600 cursor-pointer">✕</button>
+        </div>
+        <div data-test="modal-body" class="text-gray-600 mb-6"></div>
+        <div class="flex justify-end gap-3">
+          <a id="modal-link" href="#" target="_blank" rel="noopener noreferrer" class="rounded-md bg-indigo-600 px-4 py-2 text-white font-medium hover:bg-indigo-700">Читать полностью</a>
+          <button type="button" id="modal-close-btn" class="rounded-md border border-gray-300 px-4 py-2 text-gray-700 font-medium hover:bg-gray-50 cursor-pointer">Закрыть</button>
+        </div>
+      </div>
+    </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

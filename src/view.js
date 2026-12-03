@@ -6,6 +6,10 @@ export const state = proxy({
   errorKey: null,
   feeds: [],
   posts: [],
+  uiState: {
+    seenPostIds: [],
+    modalPostId: null,
+  },
 })
 
 export { subscribe }

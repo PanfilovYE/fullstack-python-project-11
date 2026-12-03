@@ -2,7 +2,7 @@ import { proxy, subscribe } from 'valtio/vanilla'
 
 export const state = proxy({
   url: '',
-  error: null,
+  errorKey: null,
   feeds: [],
 })
 

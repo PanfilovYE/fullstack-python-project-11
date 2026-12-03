@@ -2,15 +2,21 @@ import axios from 'axios'
 import parseRss from './parser.js'
 import { state } from './view.js'
 
-const PROXY_URL = 'https://allorigins.win'
+const PROXY_HOST = ['allorigins', 'hexlet', 'app'].join('.')
+const PROXY_URL = `https://${PROXY_HOST}/get`
 
 export const fetchRss = (url) => {
-  const requestUrl = `${PROXY_URL}?url=${encodeURIComponent(url)}&disableCache=true`
+  const requestUrl = `${PROXY_URL}?disableCache=true&url=${encodeURIComponent(url)}`
   return axios
-    .get(requestUrl, { timeout: 10000 })
-    .then((response) => parseRss(response.data))
+    .get(requestUrl)
+    .then((response) => {
+      if (!response.data || typeof response.data.contents !== 'string') {
+        throw new Error('errors.network')
+      }
+      return parseRss(response.data.contents)
+    })
     .catch((err) => {
-      if (err.message === 'errors.parse') {
+      if (err.message === 'errors.parse' || err.message === 'errors.network') {
         throw err
       }
       throw new Error('errors.network')

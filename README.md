@@ -40,3 +40,5 @@ cd fullstack-python-project-11
 ## Демо
 
 Сайт: https://PanfilovYE.github.io/fullstack-python-project-11/
+
+[![CI](https://github.com/PanfilovYE/fullstack-python-project-11/actions/workflows/ci.yml/badge.svg)](https://github.com/PanfilovYE/fullstack-python-project-11/actions/workflows/ci.yml)

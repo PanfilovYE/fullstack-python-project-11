@@ -17,13 +17,29 @@ const feedsContainer = document.querySelector('#feeds')
 const postsContainer = document.querySelector('#posts')
 
 const render = () => {
-  input.value = state.url
-  input.classList.toggle('border-red-500', state.errorKey !== null)
-  input.classList.toggle('border-gray-300', state.errorKey === null)
+  const isLoading = state.status === 'loading'
+  const isError = state.status === 'error'
+  const isSuccess = state.status === 'success'
 
-  const errorText = state.errorKey ? i18next.t(state.errorKey) : ''
-  feedback.textContent = errorText
-  feedback.classList.toggle('text-red-600', state.errorKey !== null)
+  input.value = state.url
+  input.disabled = isLoading
+  button.disabled = isLoading
+  button.classList.toggle('opacity-50', isLoading)
+  button.classList.toggle('cursor-not-allowed', isLoading)
+
+  input.classList.toggle('border-red-500', isError)
+  input.classList.toggle('border-gray-300', !isError)
+
+  feedback.classList.remove('text-red-600', 'text-green-500')
+  if (isError && state.errorKey) {
+    feedback.textContent = i18next.t(state.errorKey)
+    feedback.classList.add('text-red-600')
+  } else if (isSuccess) {
+    feedback.textContent = i18next.t('feedback.success')
+    feedback.classList.add('text-green-500')
+  } else {
+    feedback.textContent = ''
+  }
 }
 
 const renderStaticTexts = () => {
@@ -34,43 +50,71 @@ const renderStaticTexts = () => {
   button.textContent = i18next.t('form.button')
   example.textContent = i18next.t('form.example')
   footerText.firstChild.textContent = `${i18next.t('footer.createdBy')} `
-
-  const feedsTitle = document.createElement('h2')
-  feedsTitle.textContent = i18next.t('feeds.title')
-  feedsTitle.className = 'text-xl font-semibold mb-4 text-gray-900'
-  feedsContainer.prepend(feedsTitle)
-
-  const postsTitle = document.createElement('h2')
-  postsTitle.textContent = i18next.t('posts.title')
-  postsTitle.className = 'text-xl font-semibold mb-4 text-gray-900'
-  postsContainer.prepend(postsTitle)
 }
 
 const renderFeeds = () => {
-  const existingItems = feedsContainer.querySelectorAll('.feed-item')
-  existingItems.forEach((el) => el.remove())
+  feedsContainer.innerHTML = ''
+  if (state.feeds.length === 0) {
+    return
+  }
+
+  const feedsTitle = document.createElement('h2')
+  feedsTitle.textContent = i18next.t('feeds.title')
+  feedsTitle.className = 'text-2xl font-bold mb-4 text-gray-900'
+  feedsContainer.append(feedsTitle)
+
+  const list = document.createElement('ul')
+  list.className = 'space-y-4'
 
   state.feeds.forEach((feed) => {
-    const div = document.createElement('div')
-    div.className = 'feed-item mb-4'
-    div.innerHTML = `
-      <h3 class="font-semibold text-gray-900">${feed.title}</h3>
-      <p class="text-sm text-gray-600">${feed.description}</p>
-    `
-    feedsContainer.append(div)
+    const li = document.createElement('li')
+    li.className = 'bg-white p-4 rounded-lg shadow-sm border border-gray-100'
+
+    const h3 = document.createElement('h3')
+    h3.className = 'font-semibold text-gray-900'
+    h3.textContent = feed.title
+
+    const p = document.createElement('p')
+    p.className = 'text-sm text-gray-600 mt-1'
+    p.textContent = feed.description
+
+    li.append(h3, p)
+    list.append(li)
   })
+
+  feedsContainer.append(list)
 }
 
 const renderPosts = () => {
-  const existingItems = postsContainer.querySelectorAll('.post-item')
-  existingItems.forEach((el) => el.remove())
+  postsContainer.innerHTML = ''
+  if (state.posts.length === 0) {
+    return
+  }
+
+  const postsTitle = document.createElement('h2')
+  postsTitle.textContent = i18next.t('posts.title')
+  postsTitle.className = 'text-2xl font-bold mb-4 text-gray-900'
+  postsContainer.append(postsTitle)
+
+  const list = document.createElement('ul')
+  list.className = 'space-y-3'
 
   state.posts.forEach((post) => {
     const li = document.createElement('li')
-    li.className = 'post-item mb-2'
-    li.innerHTML = `<a href="${post.link}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline">${post.title}</a>`
-    postsContainer.append(li)
+    li.className = 'bg-white p-4 rounded-lg shadow-sm border border-gray-100'
+
+    const link = document.createElement('a')
+    link.href = post.link
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    link.className = 'text-indigo-600 font-medium hover:underline'
+    link.textContent = post.title
+
+    li.append(link)
+    list.append(li)
   })
+
+  postsContainer.append(list)
 }
 
 subscribe(state, render)
@@ -83,22 +127,27 @@ input.addEventListener('input', (e) => {
 
 form.addEventListener('submit', (e) => {
   e.preventDefault()
+  const currentUrl = state.url.trim()
+  state.status = 'loading'
+  state.errorKey = null
 
   schema
-    .validate({ url: state.url })
+    .validate({ url: currentUrl })
     .then(() => {
-      if (state.feeds.some((feed) => feed.url === state.url)) {
+      if (state.feeds.some((feed) => feed.url === currentUrl)) {
         throw new Error('errors.duplicate')
       }
     })
-    .then(() => loadFeed(state.url))
+    .then(() => loadFeed(currentUrl))
     .then(() => {
       state.url = ''
       state.errorKey = null
+      state.status = 'success'
       input.focus()
     })
     .catch((err) => {
       state.errorKey = err.message
+      state.status = 'error'
     })
 })
 

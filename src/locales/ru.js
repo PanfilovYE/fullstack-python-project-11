@@ -16,6 +16,9 @@ export default {
     posts: {
       title: 'Посты',
     },
+    feedback: {
+      success: 'RSS успешно загружен',
+    },
     errors: {
       required: 'Не должно быть пустым',
       url: 'Ссылка должна быть валидным URL',

@@ -7,7 +7,7 @@ const PROXY_URL = 'https://allorigins.win'
 const loadFeed = (url) => {
   const requestUrl = `${PROXY_URL}?url=${encodeURIComponent(url)}&disableCache=true`
   return axios
-    .get(requestUrl)
+    .get(requestUrl, { timeout: 10000 })
     .then((response) => parseRss(response.data))
     .then((feedData) => {
       const feedId = crypto.randomUUID()
@@ -23,8 +23,8 @@ const loadFeed = (url) => {
         title: item.title,
         link: item.link,
       }))
-      state.feeds.push(feed)
-      state.posts.push(...posts)
+      state.feeds.unshift(feed)
+      state.posts.unshift(...posts)
     })
     .catch((err) => {
       if (err.message === 'errors.parse') {

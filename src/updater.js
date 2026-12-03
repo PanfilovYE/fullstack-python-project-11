@@ -14,7 +14,7 @@ const checkFeedUpdates = (feed) => fetchRss(feed.url)
     const newPosts = feedData.items
       .filter((item) => !existingLinks.has(item.link))
       .map((item) => ({
-        id: crypto.randomUUID(),
+        id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
         feedId: feed.id,
         title: item.title,
         link: item.link,

@@ -24,7 +24,7 @@ export const fetchRss = (url) => {
 }
 
 const loadFeed = (url) => fetchRss(url).then((feedData) => {
-  const feedId = crypto.randomUUID()
+  const feedId = `${Date.now()}-${Math.random().toString(36).slice(2)}`
   const feed = {
     id: feedId,
     url,
@@ -32,7 +32,7 @@ const loadFeed = (url) => fetchRss(url).then((feedData) => {
     description: feedData.description,
   }
   const posts = feedData.items.map((item) => ({
-    id: crypto.randomUUID(),
+    id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
     feedId,
     title: item.title,
     link: item.link,

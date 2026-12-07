@@ -91,9 +91,11 @@ export const createView = ({ state, i18n }) => {
     feedsContainer.append(list)
   }
 
-  const markAsSeen = (postId) => {
+    const markAsSeen = (postId) => {
     if (!state.ui.seenPostIds.has(postId)) {
-      state.ui.seenPostIds.add(postId)
+      const next = new Set(state.ui.seenPostIds)
+      next.add(postId)
+      state.ui.seenPostIds = next
     }
   }
 
@@ -204,7 +206,10 @@ export const createView = ({ state, i18n }) => {
     subscribe(state.form, renderForm)
     subscribe(state.feeds, renderFeeds)
     subscribe(state.posts, renderPosts)
-    subscribe(state.ui, renderModal)
+    subscribe(state.ui, () => {
+      renderPosts()
+      renderModal()
+    })
 
     bindForm(onSubmit)
   }

@@ -1,6 +1,5 @@
 import axios from 'axios'
 import parseRss from './parser.js'
-import { state } from './view.js'
 
 const PROXY_HOST = ['allorigins', 'hexlet', 'app'].join('.')
 const PROXY_URL = `https://${PROXY_HOST}/get`
@@ -23,7 +22,7 @@ export const fetchRss = (url) => {
     })
 }
 
-const loadFeed = (url) => fetchRss(url).then((feedData) => {
+export const createLoadFeed = (state) => (url) => fetchRss(url).then((feedData) => {
   const feedId = `${Date.now()}-${Math.random().toString(36).slice(2)}`
   const feed = {
     id: feedId,
@@ -41,5 +40,3 @@ const loadFeed = (url) => fetchRss(url).then((feedData) => {
   state.feeds.unshift(feed)
   state.posts.unshift(...posts)
 })
-
-export default loadFeed

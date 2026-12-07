@@ -1,9 +1,8 @@
 import { fetchRss } from './loadFeed.js'
-import { state } from './view.js'
 
 const UPDATE_INTERVAL = 5000
 
-const checkFeedUpdates = (feed) => fetchRss(feed.url)
+const checkFeedUpdates = (state, feed) => fetchRss(feed.url)
   .then((feedData) => {
     const existingLinks = new Set(
       state.posts
@@ -26,12 +25,12 @@ const checkFeedUpdates = (feed) => fetchRss(feed.url)
     }
   })
   .catch(() => {
-    // Игнорируем сетевые сбои при фоновой проверке, чтобы не ломать цикл
+    // Игнорируем сетевые сбои при фоновой проверке
   })
 
-const startUpdater = () => {
+const startUpdater = (state) => {
   const poll = () => {
-    const promises = state.feeds.map((feed) => checkFeedUpdates(feed))
+    const promises = state.feeds.map((feed) => checkFeedUpdates(state, feed))
 
     Promise.allSettled(promises).finally(() => {
       setTimeout(poll, UPDATE_INTERVAL)

@@ -1,8 +1,7 @@
 {
   "name": "@hexlet/code",
   "version": "1.0.0",
-  "description": "[![hexlet-check](https://github.com/PanfilovYE/fullstack-python-project-11/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/PanfilovYE/fullstack-python-project-11/actions)",
-  "main": "index.js",
+  "description": "RSS Reader — сервис для агрегации RSS-потоков",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
